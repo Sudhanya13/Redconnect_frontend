@@ -16,6 +16,16 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Authentication setup
+
+Email/password authentication uses MongoDB through Better Auth. Configure
+`MONGO_URI`, `BETTER_AUTH_URL`, and `BETTER_AUTH_SECRET` in `.env`.
+
+Profile photo uploads use ImageBB. Add the ImageBB API key as
+`IMGBB_API_KEY` in `.env` (do not prefix it with `NEXT_PUBLIC_`; the key is
+used only by the server). Avatar uploads are limited to 5 MB and require a
+signed-in session.
+
 You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
