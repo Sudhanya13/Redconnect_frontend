@@ -1,7 +1,7 @@
 import React from "react";
 
 const Dashboardpage = () => {
-  return <div></div>;
+  return <div> Dashboard</div>;
 };
 
-export default page;
+export default Dashboardpage;
