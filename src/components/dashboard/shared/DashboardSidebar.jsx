@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   PlusCircle,
   UserRound,
+  Wallet,
 } from "lucide-react";
 
 const navigationIcons = {
@@ -15,6 +16,7 @@ const navigationIcons = {
   requests: ClipboardList,
   create: PlusCircle,
   profile: UserRound,
+  funding: Wallet,
 };
 
 export default function DashboardSidebar({
@@ -23,6 +25,11 @@ export default function DashboardSidebar({
   homeHref = "/dashboard",
 }) {
   const pathname = usePathname();
+  const activeHref = items
+    .filter(
+      ({ href }) => pathname === href || pathname.startsWith(`${href}/`),
+    )
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   return (
     <aside className="border-b border-slate-200 bg-white md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:border-b-0 md:border-r">
@@ -48,9 +55,7 @@ export default function DashboardSidebar({
         </p>
         <ul className="flex gap-2 overflow-x-auto px-4 pb-4 md:flex-col md:overflow-visible md:px-3 md:pb-0">
           {items.map(({ label, href, icon }) => {
-            const isActive =
-              pathname === href ||
-              (href !== "/dashboard" && pathname.startsWith(`${href}/`));
+            const isActive = href === activeHref;
             const Icon = navigationIcons[icon];
 
             return (
