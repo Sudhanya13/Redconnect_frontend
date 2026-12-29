@@ -26,6 +26,15 @@ Profile photo uploads use ImageBB. Add the ImageBB API key as
 used only by the server). Avatar uploads are limited to 5 MB and require a
 signed-in session.
 
+The donor dashboard reads its latest donation requests from the Express API.
+Set the server-only API origin in `.env`:
+
+```env
+API_URL=http://localhost:5000
+```
+
+In production, set `API_URL` to the deployed Express server origin.
+
 You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

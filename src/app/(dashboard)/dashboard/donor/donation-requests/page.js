@@ -17,7 +17,7 @@ export default function DonationRequestsPage() {
           </p>
         </div>
         <Link
-          href="/dashboard/donation-requests/create"
+          href="/dashboard/donor/create"
           className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white shadow-sm shadow-rose-200 transition-colors hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 sm:self-auto"
         >
           <Plus size={18} aria-hidden="true" />
@@ -38,7 +38,7 @@ export default function DonationRequestsPage() {
             able to review its details and status on this page.
           </p>
           <Link
-            href="/dashboard/donation-requests/create"
+            href="/dashboard/donor/create"
             className="mt-6 inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
           >
             <Search size={16} aria-hidden="true" />

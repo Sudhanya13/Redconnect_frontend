@@ -12,6 +12,10 @@ export default function Navbar() {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const { data: session, isPending } = authClient.useSession();
   const isLoggedIn = Boolean(session);
+  const role = session?.user?.role;
+  const dashboardHref = ["admin", "donor", "volunteer"].includes(role)
+    ? `/dashboard/${role}`
+    : "/dashboard/donor";
   const userName = session?.user?.name || session?.user?.email || "Account";
   const initials = userName
     .split(" ")
@@ -112,7 +116,7 @@ export default function Navbar() {
             </summary>
             <div className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-slate-100 bg-white p-2 shadow-lg shadow-slate-200/60">
               <Link
-                href="/dashboard"
+                href={dashboardHref}
                 className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-rose-50 hover:text-rose-700"
               >
                 Dashboard

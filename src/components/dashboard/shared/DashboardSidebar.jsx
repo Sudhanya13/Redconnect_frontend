@@ -22,7 +22,7 @@ const navigationIcons = {
 export default function DashboardSidebar({
   items = [],
   workspaceLabel = "Dashboard",
-  homeHref = "/dashboard",
+  homeHref = "/dashboard/donor",
 }) {
   const pathname = usePathname();
   const activeHref = items

@@ -23,7 +23,7 @@ export default function CreateDonationRequestPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <Link
-        href="/dashboard/donation-requests"
+        href="/dashboard/donor/donation-requests"
         className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition-colors hover:text-rose-700"
       >
         <ArrowLeft size={16} aria-hidden="true" />
