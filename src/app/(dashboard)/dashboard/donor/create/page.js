@@ -1,10 +1,14 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { ArrowLeft, CalendarDays, Info } from "lucide-react";
 
 const fieldClassName =
   "mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-rose-400 focus:ring-3 focus:ring-rose-500/10";
 
-function Field({ label, name, placeholder, type = "text" }) {
+function Field({ label, name, placeholder, type = "text", ...props }) {
   return (
     <label className="block text-sm font-semibold text-slate-700" htmlFor={name}>
       {label}
@@ -14,12 +18,51 @@ function Field({ label, name, placeholder, type = "text" }) {
         type={type}
         placeholder={placeholder}
         className={fieldClassName}
+        required
+        {...props}
       />
     </label>
   );
 }
 
 export default function CreateDonationRequestPage() {
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setIsSubmitting(true);
+    setErrorMessage("");
+
+    const formData = new FormData(event.currentTarget);
+    const request = Object.fromEntries(formData.entries());
+
+    try {
+      const response = await fetch("/api/donation-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to submit your request.");
+      }
+
+      router.replace("/dashboard/donor/donation-requests");
+      router.refresh();
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to submit your request. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <Link
@@ -40,7 +83,10 @@ export default function CreateDonationRequestPage() {
         </p>
       </div>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+      <form
+        onSubmit={handleSubmit}
+        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8"
+      >
         <div className="mb-7 flex gap-3 rounded-xl border border-rose-100 bg-rose-50/70 p-4">
           <Info
             size={18}
@@ -56,18 +102,19 @@ export default function CreateDonationRequestPage() {
         <div className="grid gap-5 sm:grid-cols-2">
           <Field
             label="Patient name"
-            name="patient-name"
+            name="patientName"
             placeholder="Enter patient name"
           />
           <label
             className="block text-sm font-semibold text-slate-700"
-            htmlFor="blood-group"
+            htmlFor="bloodGroup"
           >
             Blood group
             <select
-              id="blood-group"
-              name="blood-group"
+              id="bloodGroup"
+              name="bloodGroup"
               defaultValue=""
+              required
               className={fieldClassName}
             >
               <option value="" disabled>
@@ -84,15 +131,13 @@ export default function CreateDonationRequestPage() {
           </label>
           <Field
             label="Units needed"
-            name="units-needed"
+            name="unitsNeeded"
             placeholder="For example, 2"
             type="number"
+            min="1"
+            step="1"
           />
-          <Field
-            label="Required by"
-            name="required-by"
-            type="date"
-          />
+          <Field label="Required by" name="requiredBy" type="date" />
           <Field
             label="Hospital or medical center"
             name="hospital"
@@ -100,7 +145,7 @@ export default function CreateDonationRequestPage() {
           />
           <Field
             label="Contact number"
-            name="contact-number"
+            name="contactNumber"
             placeholder="Enter a contact number"
             type="tel"
           />
@@ -119,32 +164,41 @@ export default function CreateDonationRequestPage() {
 
         <label
           className="mt-5 block text-sm font-semibold text-slate-700"
-          htmlFor="request-details"
+          htmlFor="details"
         >
           Additional details
           <textarea
-            id="request-details"
-            name="request-details"
+            id="details"
+            name="details"
             rows={4}
             placeholder="Add any useful information about the request"
             className="mt-2 w-full resize-y rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-rose-400 focus:ring-3 focus:ring-rose-500/10"
           />
         </label>
 
+        {errorMessage ? (
+          <p
+            role="alert"
+            className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          >
+            {errorMessage}
+          </p>
+        ) : null}
+
         <div className="mt-7 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs leading-5 text-slate-500">
-            Submitting will be enabled once the donation request API is ready.
+            New requests are saved with pending status.
           </p>
           <button
-            type="button"
-            disabled
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 text-sm font-semibold text-white opacity-50"
+            type="submit"
+            disabled={isSubmitting}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <CalendarDays size={17} aria-hidden="true" />
-            Submit request
+            {isSubmitting ? "Submitting..." : "Submit request"}
           </button>
         </div>
-      </section>
+      </form>
     </div>
   );
 }

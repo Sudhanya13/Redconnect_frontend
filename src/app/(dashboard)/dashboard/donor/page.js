@@ -182,7 +182,7 @@ export default async function DonorDashboardPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] text-left text-sm">
+            <table className="w-full min-w-[1050px] text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
                   <th scope="col" className="px-5 py-3 sm:px-7">
@@ -199,6 +199,9 @@ export default async function DonorDashboardPage() {
                   </th>
                   <th scope="col" className="px-5 py-3 sm:px-7">
                     Status
+                  </th>
+                  <th scope="col" className="px-5 py-3 sm:px-7">
+                    Actions
                   </th>
                 </tr>
               </thead>
@@ -259,6 +262,21 @@ export default async function DonorDashboardPage() {
                       </td>
                       <td className="px-5 py-4 sm:px-7">
                         <RequestStatus value={request.status} />
+                      </td>
+                      <td className="px-5 py-4 sm:px-7">
+                        <div className="flex flex-wrap gap-2">
+                          {["View", "Edit", "Delete", "Done", "Cancel"].map(
+                            (action) => (
+                              <button
+                                key={action}
+                                type="button"
+                                className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                              >
+                                {action}
+                              </button>
+                            ),
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );

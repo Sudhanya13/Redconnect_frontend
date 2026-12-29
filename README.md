@@ -33,6 +33,11 @@ Set the server-only API origin in `.env`:
 API_URL=http://localhost:5000
 ```
 
+The donor create form submits through the authenticated Next.js API route to
+`POST /create` on the Express server. New requests are saved with `pending`
+status. The "My donation requests" page loads the signed-in donor's requests
+from `GET /donationRequests?donorId=...`.
+
 In production, set `API_URL` to the deployed Express server origin.
 
 You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
