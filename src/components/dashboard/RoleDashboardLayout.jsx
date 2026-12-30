@@ -32,9 +32,34 @@ export default async function RoleDashboardLayout({
 
   const roleBasePath = `/dashboard/${role}`;
   const navigation = [
-    { label: "Dashboard", href: roleBasePath, icon: "dashboard" },
-    ...(role === "donor"
+    ...(role === "admin"
       ? [
+          { label: "Overview", href: roleBasePath, icon: "dashboard" },
+          {
+            label: "All requests",
+            href: `${roleBasePath}/requests`,
+            icon: "requests",
+          },
+          {
+            label: "Create request",
+            href: `${roleBasePath}/create`,
+            icon: "create",
+          },
+          { label: "My profile", href: "/profile", icon: "profile" },
+          {
+            label: "All users",
+            href: `${roleBasePath}/users`,
+            icon: "users",
+          },
+          {
+            label: "Funding",
+            href: `${roleBasePath}/funding`,
+            icon: "funding",
+          },
+        ]
+      : role === "donor"
+        ? [
+            { label: "Dashboard", href: roleBasePath, icon: "dashboard" },
           {
             label: "My donation requests",
             href: `${roleBasePath}/donation-requests`,
@@ -47,8 +72,10 @@ export default async function RoleDashboardLayout({
           },
           { label: "Funding", href: "/funding", icon: "funding" },
         ]
-      : []),
-    { label: "Profile", href: "/profile", icon: "profile" },
+        : [
+            { label: "Dashboard", href: roleBasePath, icon: "dashboard" },
+            { label: "Profile", href: "/profile", icon: "profile" },
+          ]),
   ];
   const roleLabel = `${role[0].toUpperCase()}${role.slice(1)}`;
   const userName = session.user?.name || session.user?.email || roleLabel;

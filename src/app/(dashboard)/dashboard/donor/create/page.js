@@ -25,7 +25,11 @@ function Field({ label, name, placeholder, type = "text", ...props }) {
   );
 }
 
-export default function CreateDonationRequestPage() {
+export default function CreateDonationRequestPage({
+  backHref = "/dashboard/donor/donation-requests",
+  successHref = "/dashboard/donor/donation-requests",
+  workspaceLabel = "Donor",
+}) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -50,7 +54,7 @@ export default function CreateDonationRequestPage() {
         throw new Error(result.message || "Unable to submit your request.");
       }
 
-      router.replace("/dashboard/donor/donation-requests");
+      router.replace(successHref);
       router.refresh();
     } catch (error) {
       setErrorMessage(
@@ -66,7 +70,7 @@ export default function CreateDonationRequestPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <Link
-        href="/dashboard/donor/donation-requests"
+        href={backHref}
         className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition-colors hover:text-rose-700"
       >
         <ArrowLeft size={16} aria-hidden="true" />
@@ -74,7 +78,9 @@ export default function CreateDonationRequestPage() {
       </Link>
 
       <div>
-        <p className="text-sm font-semibold text-rose-600">Donor workspace</p>
+        <p className="text-sm font-semibold text-rose-600">
+          {workspaceLabel} workspace
+        </p>
         <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
           Create a donation request
         </h2>

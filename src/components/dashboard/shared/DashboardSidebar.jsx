@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   PlusCircle,
   UserRound,
+  UsersRound,
   Wallet,
 } from "lucide-react";
 
@@ -16,6 +17,7 @@ const navigationIcons = {
   requests: ClipboardList,
   create: PlusCircle,
   profile: UserRound,
+  users: UsersRound,
   funding: Wallet,
 };
 

@@ -38,6 +38,16 @@ The donor create form submits through the authenticated Next.js API route to
 status. The "My donation requests" page loads the signed-in donor's requests
 from `GET /donationRequests?donorId=...`.
 
+The admin overview uses `GET /admin/stats` for donor, funding, and request
+totals. It reads funding from the `funds` collection's numeric `amount` field.
+The "All requests" page shows requests from the whole community, and "All
+users" uses `GET /admin/users`; blocking and unblocking uses
+`PATCH /admin/users/:id/status`.
+
+Next.js verifies the signed-in Better Auth admin session before forwarding
+requests to Express. The Express admin endpoints do not yet verify a JWT, so
+keep the backend private until JWT authentication is added.
+
 In production, set `API_URL` to the deployed Express server origin.
 
 You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
