@@ -54,7 +54,10 @@ export default async function AdminDashboardPage() {
   }
 
   const [requestResult, statsResult] = await Promise.all([
-    fetchDashboardCollection("donationRequests/latest", "Donation requests"),
+    fetchDashboardCollection(
+      "admin/donationRequests/latest",
+      "Donation requests",
+    ),
     fetchDashboardResource("admin/stats", "Admin statistics"),
   ]);
   const requests = requestResult.data;

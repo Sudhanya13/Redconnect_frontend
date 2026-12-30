@@ -7,17 +7,20 @@ function getText(...values) {
   );
 }
 
-function formatDate(value) {
+function formatDate(value, separateTime) {
   if (!value) return "—";
 
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
 
-  return new Intl.DateTimeFormat("en-IN", {
+  const options = {
     dateStyle: "medium",
-    timeStyle: "short",
     timeZone: "Asia/Kolkata",
-  }).format(date);
+  };
+  if (!separateTime) options.timeStyle = "short";
+
+  const formattedDate = new Intl.DateTimeFormat("en-IN", options).format(date);
+  return separateTime ? `${formattedDate}, ${separateTime}` : formattedDate;
 }
 
 function getStatusInfo(value) {
@@ -46,12 +49,14 @@ function getLocation(request) {
   const explicitLocation = getText(request.location);
   if (explicitLocation !== "—") return explicitLocation;
 
-  const parts = [request.subdistrict, request.district, request.state].filter(
-    (value) => typeof value === "string" && value.trim(),
-  );
+  const parts = [
+    request.recipientUpazila || request.subdistrict,
+    request.recipientDistrict || request.district,
+    request.recipientState || request.state,
+  ].filter((value) => typeof value === "string" && value.trim());
   return parts.length
     ? parts.join(", ")
-    : getText(request.hospital, request.hospitalName);
+    : getText(request.hospitalName, request.hospital);
 }
 
 function RequestStatus({ value }) {
@@ -135,6 +140,7 @@ export default function DonationRequestsTable({ requests, error }) {
               request._id?.$oid ?? request._id ?? request.id ?? index,
             );
             const recipient = getText(
+              request.recipientName,
               request.patientName,
               request.recipientName,
               request.patient_name,
@@ -147,20 +153,23 @@ export default function DonationRequestsTable({ requests, error }) {
               request["blood-group"],
             );
             const date = formatDate(
-              request.requiredBy ||
+              request.donationDate ||
+                request.requiredBy ||
                 request.requiredDate ||
                 request.createdAt ||
                 request.created_at,
+              request.donationTime,
             );
-            const { label: statusLabel } = getStatusInfo(request.status);
+            const requestStatus = request.donationStatus || request.status;
+            const { label: statusLabel } = getStatusInfo(requestStatus);
 
             return (
               <tr key={requestId} className="text-slate-700">
                 <td className="px-5 py-4 font-semibold text-slate-900 sm:px-7">
                   {recipient}
-                  {request.donorName ? (
+                  {request.requesterName || request.donorName ? (
                     <span className="mt-1 block text-xs font-normal text-slate-500">
-                      By {request.donorName}
+                      By {request.requesterName || request.donorName}
                     </span>
                   ) : null}
                 </td>
@@ -193,7 +202,7 @@ export default function DonationRequestsTable({ requests, error }) {
                   <RequestStatus value={statusLabel} />
                 </td>
                 <td className="px-5 py-4 sm:px-7">
-                  <RequestActions status={request.status} />
+                  <RequestActions status={requestStatus} />
                 </td>
               </tr>
             );

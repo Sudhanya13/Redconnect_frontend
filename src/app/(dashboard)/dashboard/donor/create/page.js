@@ -40,7 +40,23 @@ export default function CreateDonationRequestPage({
     setErrorMessage("");
 
     const formData = new FormData(event.currentTarget);
-    const request = Object.fromEntries(formData.entries());
+    const values = Object.fromEntries(formData.entries());
+    const request = {
+      recipientName: values.patientName,
+      recipientDistrict: values.district,
+      recipientUpazila: values.subdistrict,
+      recipientState: values.state,
+      hospitalName: values.hospital,
+      fullAddress: [values.subdistrict, values.district, values.state]
+        .filter(Boolean)
+        .join(", "),
+      bloodGroup: values.bloodGroup,
+      donationDate: values.requiredBy,
+      donationTime: values.donationTime,
+      unitsNeeded: values.unitsNeeded,
+      contactNumber: values.contactNumber,
+      requestMessage: values.details,
+    };
 
     try {
       const response = await fetch("/api/donation-requests", {
@@ -144,6 +160,7 @@ export default function CreateDonationRequestPage({
             step="1"
           />
           <Field label="Required by" name="requiredBy" type="date" />
+          <Field label="Donation time" name="donationTime" type="time" />
           <Field
             label="Hospital or medical center"
             name="hospital"

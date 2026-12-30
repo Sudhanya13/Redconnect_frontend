@@ -1,0 +1,186 @@
+"use client";
+
+import { useState } from "react";
+import {
+  ArrowRight,
+  HandCoins,
+  Heart,
+  LockKeyhole,
+  X,
+} from "lucide-react";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+
+export default function FundingPage() {
+  const [amount, setAmount] = useState("");
+
+  return (
+    <div className="space-y-7">
+      <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-rose-600">
+            Small gifts, big impact
+          </p>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
+            Community funding
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            Every contribution helps keep our blood donation community moving.
+          </p>
+        </div>
+
+        <Dialog>
+          <DialogTrigger
+            render={
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white shadow-sm shadow-rose-200 transition-colors hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 sm:self-auto"
+              />
+            }
+          >
+            <Heart size={17} aria-hidden="true" />
+            Give a fund
+          </DialogTrigger>
+          <DialogContent
+            showCloseButton={false}
+            className="gap-0 rounded-2xl bg-white p-0 text-slate-900 shadow-2xl sm:max-w-md"
+          >
+            <div className="p-6 sm:p-7">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                    Community contribution
+                  </p>
+                  <DialogTitle className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
+                    Give a little good.
+                  </DialogTitle>
+                  <DialogDescription className="mt-2 text-sm leading-6 text-slate-500">
+                    Your support helps the community do more.
+                  </DialogDescription>
+                </div>
+                <DialogClose
+                  aria-label="Close dialog"
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                >
+                  <X size={17} aria-hidden="true" />
+                </DialogClose>
+              </div>
+
+              <label
+                htmlFor="contribution-amount"
+                className="mt-6 block text-sm font-medium text-slate-700"
+              >
+                Contribution amount (₹)
+              </label>
+              <div className="relative mt-2">
+                <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-slate-400">
+                  ₹
+                </span>
+                <Input
+                  id="contribution-amount"
+                  type="number"
+                  min="1"
+                  inputMode="numeric"
+                  placeholder="500"
+                  value={amount}
+                  onChange={(event) => setAmount(event.target.value)}
+                  className="h-12 rounded-xl border-rose-200 pl-8 focus-visible:border-rose-400 focus-visible:ring-rose-100"
+                />
+              </div>
+
+              <div className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-3 text-xs leading-5 text-slate-500">
+                <LockKeyhole
+                  size={14}
+                  aria-hidden="true"
+                  className="mt-0.5 shrink-0"
+                />
+                <p>
+                  Payment setup is coming soon. Nothing will be charged or
+                  recorded here.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                disabled
+                className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white opacity-60"
+              >
+                Continue
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </section>
+
+      <section
+        aria-label="Total community contributions"
+        className="overflow-hidden rounded-2xl bg-rose-700 px-5 py-6 text-white shadow-sm sm:px-7 sm:py-7"
+      >
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/15">
+              <HandCoins size={23} aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-xs font-medium text-rose-100">
+                Total community contributions
+              </p>
+            </div>
+          </div>
+          <p className="text-sm font-medium text-rose-100">
+            Totals will appear after payment setup
+          </p>
+        </div>
+      </section>
+
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex flex-col gap-1 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-7">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-rose-600">
+              Community generosity
+            </p>
+            <h3 className="mt-1 text-lg font-bold text-slate-900">
+              Recent contributions
+            </h3>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px] text-left text-sm">
+            <thead className="bg-slate-50 text-xs font-semibold text-slate-500">
+              <tr>
+                <th scope="col" className="px-5 py-3 sm:px-7">
+                  Contributor
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Amount
+                </th>
+                <th scope="col" className="px-5 py-3 sm:px-7">
+                  Date
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td
+                  colSpan={3}
+                  className="px-5 py-10 text-center text-sm text-slate-500 sm:px-7"
+                >
+                  Contribution details will appear here after payment setup.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}

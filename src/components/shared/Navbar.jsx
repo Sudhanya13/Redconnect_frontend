@@ -14,7 +14,9 @@ export default function Navbar() {
   const isLoggedIn = Boolean(session);
   const role = session?.user?.role;
   const dashboardHref = ["admin", "donor", "volunteer"].includes(role)
-    ? `/dashboard/${role}`
+    ? role === "donor"
+      ? "/dashboard"
+      : `/dashboard/${role}`
     : "/dashboard/donor";
   const userName = session?.user?.name || session?.user?.email || "Account";
   const initials = userName

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminRequestsPage() {
   const { data: requests, error } = await fetchDashboardCollection(
-    "donationRequests",
+    "admin/donationRequests",
     "Donation requests",
   );
 

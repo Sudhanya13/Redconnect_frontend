@@ -26,27 +26,33 @@ Profile photo uploads use ImageBB. Add the ImageBB API key as
 used only by the server). Avatar uploads are limited to 5 MB and require a
 signed-in session.
 
-The donor dashboard reads its latest donation requests from the Express API.
-Set the server-only API origin in `.env`:
+Donation requests are stored in the `Redconnect.DonationRequests` collection.
+Set the server-only Express API origin in the frontend `.env`:
 
 ```env
 API_URL=http://localhost:5000
 ```
 
-The donor create form submits through the authenticated Next.js API route to
-`POST /create` on the Express server. New requests are saved with `pending`
-status. The "My donation requests" page loads the signed-in donor's requests
-from `GET /donationRequests?donorId=...`.
+The authenticated Next.js API routes derive donor identity from the Better
+Auth session and forward it to Express. Keep `API_URL` server-only, and keep
+the Express API private so callers cannot bypass the session-checked Next.js
+routes.
 
-The admin overview uses `GET /admin/stats` for donor, funding, and request
-totals. It reads funding from the `funds` collection's numeric `amount` field.
-The "All requests" page shows requests from the whole community, and "All
-users" uses `GET /admin/users`; blocking and unblocking uses
-`PATCH /admin/users/:id/status`.
+The public `/donation-requests` page reads only pending requests and omits
+requester and donor contact data. Request details require sign-in. Donors can
+accept requests, update in-progress statuses, and edit or delete their own
+pending requests. Edit and delete are intentionally locked after a request has
+been accepted or otherwise resolved.
+
+The admin overview uses `GET /admin/stats` and
+`GET /admin/donationRequests/latest`; "All requests" uses
+`GET /admin/donationRequests`. Funding is summed from the `funds` collection's
+numeric `amount` field. "All users" uses `GET /admin/users`; blocking and
+unblocking uses `PATCH /admin/users/:id/status`.
 
 Next.js verifies the signed-in Better Auth admin session before forwarding
-requests to Express. The Express admin endpoints do not yet verify a JWT, so
-keep the backend private until JWT authentication is added.
+admin requests to Express. The existing admin endpoints do not yet verify a
+JWT, so keep the backend private from untrusted networks.
 
 In production, set `API_URL` to the deployed Express server origin.
 

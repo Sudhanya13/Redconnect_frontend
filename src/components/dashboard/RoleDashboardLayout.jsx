@@ -62,7 +62,7 @@ export default async function RoleDashboardLayout({
             { label: "Dashboard", href: roleBasePath, icon: "dashboard" },
           {
             label: "My donation requests",
-            href: `${roleBasePath}/donation-requests`,
+            href: "/dashboard/my-donation-requests",
             icon: "requests",
           },
           {
@@ -70,11 +70,20 @@ export default async function RoleDashboardLayout({
             href: `${roleBasePath}/create`,
             icon: "create",
           },
-          { label: "Funding", href: "/funding", icon: "funding" },
+          {
+            label: "Funding",
+            href: `${roleBasePath}/funding`,
+            icon: "funding",
+          },
         ]
         : [
             { label: "Dashboard", href: roleBasePath, icon: "dashboard" },
             { label: "Profile", href: "/profile", icon: "profile" },
+            {
+              label: "Funding",
+              href: `${roleBasePath}/funding`,
+              icon: "funding",
+            },
           ]),
   ];
   const roleLabel = `${role[0].toUpperCase()}${role.slice(1)}`;
