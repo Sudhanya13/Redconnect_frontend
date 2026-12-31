@@ -44,6 +44,11 @@ accept requests, update in-progress statuses, and edit or delete their own
 pending requests. Edit and delete are intentionally locked after a request has
 been accepted or otherwise resolved.
 
+Volunteers use `/dashboard/volunteer` for the community overview and
+`/dashboard/all-blood-donation-request` to search/filter all requests and
+update donation status. Volunteer Next.js API routes require a volunteer
+session; the Express API should remain private to the application.
+
 The admin overview uses `GET /admin/stats` and
 `GET /admin/donationRequests/latest`; "All requests" uses
 `GET /admin/donationRequests`. Funding is summed from the `funds` collection's

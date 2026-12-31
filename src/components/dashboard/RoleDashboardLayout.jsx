@@ -78,6 +78,11 @@ export default async function RoleDashboardLayout({
         ]
         : [
             { label: "Dashboard", href: roleBasePath, icon: "dashboard" },
+            {
+              label: "All blood donation requests",
+              href: "/dashboard/all-blood-donation-request",
+              icon: "requests",
+            },
             { label: "Profile", href: "/profile", icon: "profile" },
             {
               label: "Funding",
