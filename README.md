@@ -30,7 +30,7 @@ Donation requests are stored in the `Redconnect.DonationRequests` collection.
 Set the server-only Express API origin in the frontend `.env`:
 
 ```env
-API_URL=http://localhost:5000
+API_URL=https://redconnect-server.vercel.app/
 ```
 
 The authenticated Next.js API routes derive donor identity from the Better
