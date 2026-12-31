@@ -1,5 +1,5 @@
-import React from "react";
+import FundingSuccessPage from "@/components/dashboard/FundingSuccessPage";
 
-export default function CheckoutSuccesspage() {
-  return <div>Thank you for your purchase </div>;
+export default function DonorFundingSuccessPage() {
+  return <FundingSuccessPage role="donor" />;
 }

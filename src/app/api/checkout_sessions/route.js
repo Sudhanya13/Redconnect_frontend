@@ -1,33 +1,67 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
+import { stripe } from "@/lib/stripe";
 
-import { stripe } from "../../../lib/stripe";
-// import Stripe from "stripe";
-
-export async function POST() {
+export async function POST(request) {
   try {
-    const headersList = await headers();
-    const origin = headersList.get("origin");
+    const { amount, role } = await request.json();
 
-    // Create Checkout Sessions from body params.
+    if (!Number.isInteger(amount) || amount < 1 || amount > 100000) {
+      return NextResponse.json(
+        { error: "Invalid donation amount" },
+        { status: 400 },
+      );
+    }
+
+    const fundingPaths = {
+      admin: "/dashboard/admin/funding",
+      donor: "/dashboard/donor/funding",
+      volunteer: "/dashboard/volunteer/funding",
+    };
+    const fundingPath = fundingPaths[role];
+    if (!fundingPath) {
+      return NextResponse.json({ error: "Invalid dashboard role" }, { status: 400 });
+    }
+
+    const origin = new URL(request.url).origin;
+
     const session = await stripe.checkout.sessions.create({
       line_items: [
         {
-          // Provide the exact Price ID (for example, price_1234) of the product you want to sell
-          price: "price_1UsSEAKzlM8KjuJiM9TrR3TP",
+          price_data: {
+            currency: "inr",
+
+            product_data: {
+              name: "RedConnect Donation",
+              description: "Donation to support RedConnect",
+            },
+
+            // Convert rupees into paise
+            unit_amount: amount * 100,
+          },
+
           quantity: 1,
         },
       ],
+
       mode: "payment",
-      success_url: `${origin}/funding/success?session_id={CHECKOUT_SESSION_ID}`,
-      // Provide a name (for example, hosted_web_0001) to label this Checkout integration and measure its conversion independently
-      integration_identifier: "{{INTEGRATION_ID}}",
+
+      success_url: `${origin}${fundingPath}/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}${fundingPath}?canceled=1`,
+
+      metadata: {
+        purpose: "redconnect_donation",
+      },
     });
-    return NextResponse.redirect(session.url, 303);
+
+    return NextResponse.json({
+      url: session.url,
+    });
   } catch (err) {
+    console.error("Stripe Error:", err);
+
     return NextResponse.json(
-      { error: err.message },
-      { status: err.statusCode || 500 },
+      { error: "Unable to create checkout session" },
+      { status: 500 },
     );
   }
 }

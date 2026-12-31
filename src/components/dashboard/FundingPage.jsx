@@ -1,13 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ArrowRight,
-  HandCoins,
-  Heart,
-  LockKeyhole,
-  X,
-} from "lucide-react";
+import { ArrowRight, HandCoins, Heart, LockKeyhole, X } from "lucide-react";
 import {
   Dialog,
   DialogClose,
@@ -18,9 +12,50 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 
-export default function FundingPage() {
+export default function FundingPage({ role }) {
   const [amount, setAmount] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
+  async function handleCheckoutSubmit(event) {
+    event.preventDefault();
+    setSubmitError("");
+
+    const amountInRupees = Number(amount);
+    if (
+      !Number.isSafeInteger(amountInRupees) ||
+      amountInRupees < 1 ||
+      amountInRupees > 100000
+    ) {
+      setSubmitError("Enter an amount between ₹1 and ₹1,00,000.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const response = await fetch("/api/checkout_sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: amountInRupees, role }),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to start checkout.");
+      }
+      if (typeof result.url !== "string" || !result.url) {
+        throw new Error("Stripe did not return a Checkout URL.");
+      }
+
+      window.location.assign(result.url);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : "Unable to start checkout.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
   return (
     <div className="space-y-7">
       <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
@@ -73,48 +108,63 @@ export default function FundingPage() {
                 </DialogClose>
               </div>
 
-              <label
-                htmlFor="contribution-amount"
-                className="mt-6 block text-sm font-medium text-slate-700"
+              <form
+                onSubmit={handleCheckoutSubmit}
+                className="mt-6"
               >
-                Contribution amount (₹)
-              </label>
-              <div className="relative mt-2">
-                <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-slate-400">
-                  ₹
-                </span>
-                <Input
-                  id="contribution-amount"
-                  type="number"
-                  min="1"
-                  inputMode="numeric"
-                  placeholder="500"
-                  value={amount}
-                  onChange={(event) => setAmount(event.target.value)}
-                  className="h-12 rounded-xl border-rose-200 pl-8 focus-visible:border-rose-400 focus-visible:ring-rose-100"
-                />
-              </div>
+                <label
+                  htmlFor="contribution-amount"
+                  className="block text-sm font-medium text-slate-700"
+                >
+                  Contribution amount (₹)
+                </label>
+                <div className="relative mt-2">
+                  <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-slate-400">
+                    ₹
+                  </span>
+                  <Input
+                    id="contribution-amount"
+                    name="amount"
+                    type="number"
+                    min="1"
+                    max="100000"
+                    step="1"
+                    inputMode="numeric"
+                    placeholder="500"
+                    required
+                    value={amount}
+                    onChange={(event) => setAmount(event.target.value)}
+                    className="h-12 rounded-xl border-rose-200 pl-8 focus-visible:border-rose-400 focus-visible:ring-rose-100"
+                  />
+                </div>
 
-              <div className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-3 text-xs leading-5 text-slate-500">
-                <LockKeyhole
-                  size={14}
-                  aria-hidden="true"
-                  className="mt-0.5 shrink-0"
-                />
-                <p>
-                  Payment setup is coming soon. Nothing will be charged or
-                  recorded here.
-                </p>
-              </div>
+                <div className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-3 text-xs leading-5 text-slate-600">
+                  <LockKeyhole
+                    size={14}
+                    aria-hidden="true"
+                    className="mt-0.5 shrink-0"
+                  />
+                  <p>You’ll complete your contribution securely with Stripe.</p>
+                </div>
 
-              <button
-                type="button"
-                disabled
-                className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white opacity-60"
-              >
-                Continue
-                <ArrowRight size={17} aria-hidden="true" />
-              </button>
+                {submitError && (
+                  <p
+                    role="alert"
+                    className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700"
+                  >
+                    {submitError}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isSubmitting ? "Opening checkout..." : "Continue"}
+                  <ArrowRight size={17} aria-hidden="true" />
+                </button>
+              </form>
             </div>
           </DialogContent>
         </Dialog>
