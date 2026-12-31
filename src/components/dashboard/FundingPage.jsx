@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight, HandCoins, Heart, LockKeyhole, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, HandCoins, Heart, LockKeyhole, Mail, X } from "lucide-react";
 import {
   Dialog,
   DialogClose,
@@ -16,6 +16,76 @@ export default function FundingPage({ role }) {
   const [amount, setAmount] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [funds, setFunds] = useState([]);
+  const [totalFunding, setTotalFunding] = useState(0);
+  const [isLoadingFunds, setIsLoadingFunds] = useState(true);
+  const [fundsError, setFundsError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/funds", { cache: "no-store" })
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.message || "Unable to load contributions.");
+        }
+        if (!Array.isArray(result.funds) || typeof result.totalFunding !== "number") {
+          throw new Error("The contributions API returned invalid data.");
+        }
+        return result;
+      })
+      .then((result) => {
+        if (active) {
+          setFunds(result.funds);
+          setTotalFunding(result.totalFunding);
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setFundsError(
+            error instanceof Error
+              ? error.message
+              : "Unable to load contributions.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoadingFunds(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const formattedTotal = useMemo(
+    () =>
+      new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 2,
+      }).format(totalFunding),
+    [totalFunding],
+  );
+
+  function formatAmount(value, currency = "INR") {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: currency === "INR" ? currency : "INR",
+      maximumFractionDigits: 2,
+    }).format(Number(value) || 0);
+  }
+
+  function formatDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+      ? "—"
+      : new Intl.DateTimeFormat("en-IN", {
+          dateStyle: "medium",
+          timeZone: "Asia/Kolkata",
+        }).format(date);
+  }
 
   async function handleCheckoutSubmit(event) {
     event.preventDefault();
@@ -186,7 +256,11 @@ export default function FundingPage({ role }) {
             </div>
           </div>
           <p className="text-sm font-medium text-rose-100">
-            Totals will appear after payment setup
+            {isLoadingFunds
+              ? "Loading total…"
+              : fundsError
+                ? "Total unavailable"
+                : formattedTotal}
           </p>
         </div>
       </section>
@@ -203,12 +277,24 @@ export default function FundingPage({ role }) {
           </div>
         </div>
 
+        {fundsError ? (
+          <p
+            role="alert"
+            className="m-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 sm:m-7"
+          >
+            {fundsError}
+          </p>
+        ) : null}
+
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-left text-sm">
+          <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="bg-slate-50 text-xs font-semibold text-slate-500">
               <tr>
                 <th scope="col" className="px-5 py-3 sm:px-7">
                   Contributor
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Email
                 </th>
                 <th scope="col" className="px-4 py-3">
                   Amount
@@ -218,15 +304,46 @@ export default function FundingPage({ role }) {
                 </th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td
-                  colSpan={3}
-                  className="px-5 py-10 text-center text-sm text-slate-500 sm:px-7"
-                >
-                  Contribution details will appear here after payment setup.
-                </td>
-              </tr>
+            <tbody className="divide-y divide-slate-100">
+              {isLoadingFunds ? (
+                <tr>
+                  <td colSpan={4} className="px-5 py-10 text-center text-sm text-slate-500 sm:px-7">
+                    Loading contributions…
+                  </td>
+                </tr>
+              ) : fundsError ? (
+                <tr>
+                  <td colSpan={4} className="px-5 py-10 text-center text-sm text-slate-500 sm:px-7">
+                    Contributions are unavailable right now.
+                  </td>
+                </tr>
+              ) : funds.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-5 py-10 text-center text-sm text-slate-500 sm:px-7">
+                    No paid contributions yet.
+                  </td>
+                </tr>
+              ) : (
+                funds.map((fund, index) => (
+                  <tr key={String(fund._id?.$oid ?? fund._id ?? fund.stripeSessionId ?? index)}>
+                    <td className="px-5 py-4 font-semibold text-slate-900 sm:px-7">
+                      {fund.donorName || "Community donor"}
+                    </td>
+                    <td className="px-4 py-4">
+                      <span className="inline-flex items-center gap-1.5 text-slate-600">
+                        <Mail size={14} aria-hidden="true" className="text-slate-400" />
+                        {fund.donorEmail || "—"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-4 font-semibold text-slate-800">
+                      {formatAmount(fund.amount, fund.currency)}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 text-slate-600 sm:px-7">
+                      {formatDate(fund.createdAt)}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

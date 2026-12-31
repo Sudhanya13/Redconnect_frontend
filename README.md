@@ -47,7 +47,8 @@ been accepted or otherwise resolved.
 The admin overview uses `GET /admin/stats` and
 `GET /admin/donationRequests/latest`; "All requests" uses
 `GET /admin/donationRequests`. Funding is summed from the `funds` collection's
-numeric `amount` field. "All users" uses `GET /admin/users`; blocking and
+numeric `amount` field; paid contribution details are loaded through
+`GET /funds` and shown on the funding pages. "All users" uses `GET /admin/users`; blocking and
 unblocking uses `PATCH /admin/users/:id/status`.
 
 Next.js verifies the signed-in Better Auth admin session before forwarding
@@ -55,6 +56,21 @@ admin requests to Express. The existing admin endpoints do not yet verify a
 JWT, so keep the backend private from untrusted networks.
 
 In production, set `API_URL` to the deployed Express server origin.
+
+## Stripe contributions
+
+Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in the frontend server
+environment. Register `https://<your-app-domain>/api/stripe/webhook` in Stripe
+and subscribe it to `checkout.session.completed` and
+`checkout.session.async_payment_succeeded`. The webhook verifies Stripe's raw
+request signature and stores only paid RedConnect checkout sessions in
+`Redconnect.funds`. Repeated webhook deliveries are idempotent by Checkout
+Session ID.
+
+For local testing, run
+`stripe listen --forward-to localhost:3000/api/stripe/webhook` and set
+`STRIPE_WEBHOOK_SECRET` to the signing secret printed by the CLI. Restart
+Next.js after changing environment variables.
 
 You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
 
