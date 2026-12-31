@@ -1,5 +1,6 @@
 import FundingSuccessPage from "@/components/dashboard/FundingSuccessPage";
 
-export default function VolunteerFundingSuccessPage() {
-  return <FundingSuccessPage role="volunteer" />;
+export default async function VolunteerFundingSuccessPage({ searchParams }) {
+  const { session_id: sessionId } = await searchParams;
+  return <FundingSuccessPage role="volunteer" sessionId={sessionId} />;
 }

@@ -1,9 +1,31 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, HeartHandshake } from "lucide-react";
+import { stripe } from "@/lib/stripe";
+import { recordPaidFund } from "@/lib/record-fund";
 
-export default function FundingSuccessPage({ role }) {
+export default async function FundingSuccessPage({ role, sessionId }) {
   const fundingHref = `/dashboard/${role}/funding`;
   const dashboardHref = `/dashboard/${role}`;
+  let paymentConfirmed = false;
+  let paymentMessage = "We couldn’t verify this contribution with Stripe.";
+
+  if (sessionId) {
+    try {
+      const checkoutSession = await stripe.checkout.sessions.retrieve(sessionId);
+      if (checkoutSession.payment_status === "paid") {
+        paymentConfirmed = await recordPaidFund(checkoutSession);
+        paymentMessage = paymentConfirmed
+          ? "Your contribution has been saved."
+          : "This checkout session is not a RedConnect contribution.";
+      } else {
+        paymentMessage = "Stripe has not confirmed this payment yet. Please check back shortly.";
+      }
+    } catch (error) {
+      console.error("Failed to confirm Stripe contribution:", error);
+    }
+  } else {
+    paymentMessage = "No Stripe checkout session was provided.";
+  }
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -21,22 +43,37 @@ export default function FundingSuccessPage({ role }) {
       >
         <div className="h-2 bg-rose-600" aria-hidden="true" />
         <div className="px-6 py-10 text-center sm:px-12 sm:py-14">
-          <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-8 ring-emerald-50/60">
-            <Check size={30} strokeWidth={2.5} aria-hidden="true" />
+          <span
+            className={`mx-auto flex size-16 items-center justify-center rounded-full ring-8 ${
+              paymentConfirmed
+                ? "bg-emerald-50 text-emerald-700 ring-emerald-50/60"
+                : "bg-amber-50 text-amber-700 ring-amber-50/60"
+            }`}
+          >
+            {paymentConfirmed ? (
+              <Check size={30} strokeWidth={2.5} aria-hidden="true" />
+            ) : (
+              <span aria-hidden="true" className="text-2xl font-bold">!</span>
+            )}
           </span>
 
-          <p className="mt-7 text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
-            Contribution complete
+          <p
+            className={`mt-7 text-xs font-bold uppercase tracking-[0.16em] ${
+              paymentConfirmed ? "text-emerald-700" : "text-amber-700"
+            }`}
+          >
+            {paymentConfirmed ? "Contribution complete" : "Payment confirmation"}
           </p>
           <h1
             id="funding-success-title"
             className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl"
           >
-            Thank you for giving.
+            {paymentConfirmed ? "Thank you for giving." : "We’re checking your payment."}
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-slate-600 sm:text-base">
-            Your generosity helps strengthen our blood donation community.
-            Every contribution makes a difference.
+            {paymentConfirmed
+              ? "Your generosity helps strengthen our blood donation community. Every contribution makes a difference."
+              : paymentMessage}
           </p>
 
           <div className="mx-auto mt-8 flex max-w-lg items-center gap-4 rounded-2xl bg-rose-50 p-4 text-left sm:p-5">
